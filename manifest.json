@@ -1,0 +1,24 @@
+﻿{
+  "name": "Ledger Lite",
+  "short_name": "Ledger",
+  "description": "Minimal local-first personal finance command center",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect width='256' height='256' rx='48' fill='%23111111'/%3E%3Crect x='40' y='52' width='176' height='152' rx='20' fill='%231b1b1f' stroke='%232a2a30' stroke-width='8'/%3E%3Cpath d='M72 110h112M72 144h66' stroke='%23f2f2f7' stroke-width='12' stroke-linecap='round'/%3E%3Ccircle cx='182' cy='146' r='16' fill='%2330d158'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect width='256' height='256' rx='48' fill='%23111111'/%3E%3Crect x='40' y='52' width='176' height='152' rx='20' fill='%231b1b1f' stroke='%232a2a30' stroke-width='8'/%3E%3Cpath d='M72 110h112M72 144h66' stroke='%23f2f2f7' stroke-width='12' stroke-linecap='round'/%3E%3Ccircle cx='182' cy='146' r='16' fill='%2330d158'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

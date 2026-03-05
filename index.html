@@ -1,0 +1,695 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ledger Lite">
+<title>Ledger Lite</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{
+    --bg:#111;
+    --panel:#1b1b1f;
+    --row:#17171a;
+    --soft:#2a2a30;
+    --text:#f2f2f7;
+    --muted:#8e8e93;
+    --green:#30d158;
+    --yellow:#ffd60a;
+    --red:#ff453a;
+}
+
+*{box-sizing:border-box}
+body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    display:flex;
+    justify-content:center;
+}
+.hub{
+    width:100%;
+    max-width:780px;
+    padding:16px 12px 56px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+}
+.module{
+    background:var(--panel);
+    border-radius:10px;
+    padding:12px;
+}
+.module-header{
+    margin-bottom:8px;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.12em;
+    color:var(--muted);
+}
+.kpi-grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:8px;
+}
+.kpi-main{
+    text-align:center;
+}
+.monthly-net{
+    font-size:38px;
+    font-weight:700;
+    line-height:1.1;
+}
+.gain{color:var(--green)}
+.loss{color:var(--red)}
+.yearly{
+    color:var(--muted);
+    font-size:13px;
+    margin-top:4px;
+}
+.balance-line{
+    display:flex;
+    justify-content:space-between;
+    gap:8px;
+    padding:7px 0;
+    border-bottom:1px solid var(--soft);
+    font-size:13px;
+}
+.balance-line:last-child{border-bottom:none}
+.inline-edit{
+    width:130px;
+    text-align:right;
+    background:none;
+    border:1px solid var(--soft);
+    border-radius:6px;
+    color:var(--text);
+    padding:4px 6px;
+}
+.status{
+    margin-top:8px;
+    font-size:12px;
+    color:var(--muted);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+}
+.badge{
+    border-radius:999px;
+    padding:4px 9px;
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:.03em;
+    color:#000;
+}
+.health-good{background:var(--green)}
+.health-warn{background:var(--yellow)}
+.health-bad{background:var(--red)}
+
+.toolbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    margin-bottom:8px;
+}
+.list{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    max-height:260px;
+    overflow-y:auto;
+}
+.row{
+    display:flex;
+    gap:6px;
+    align-items:center;
+    background:var(--row);
+    border-radius:6px;
+    padding:6px;
+}
+input, select, button{
+    background:none;
+    border:none;
+    color:var(--text);
+    outline:none;
+    font-size:13px;
+}
+select{
+    border:1px solid var(--soft);
+    border-radius:6px;
+    padding:4px 6px;
+    background:#141417;
+}
+.name{flex:1; min-width:90px}
+.value{width:108px; text-align:right}
+.small{width:98px}
+.right{margin-left:auto}
+.remove{
+    color:var(--red);
+    cursor:pointer;
+    font-size:14px;
+    padding:4px 6px;
+}
+.muted{color:var(--muted)}
+.new-entry{
+    margin-top:8px;
+    border:1px dashed var(--soft);
+    border-radius:6px;
+    text-align:center;
+    color:var(--muted);
+    font-size:12px;
+    padding:8px;
+    cursor:pointer;
+}
+.summary{
+    margin-top:8px;
+    display:flex;
+    justify-content:space-between;
+    gap:8px;
+    color:var(--muted);
+    font-size:12px;
+}
+.heatmap-list{
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:12px;
+}
+.heat-row{
+    display:grid;
+    grid-template-columns:82px 1fr 44px;
+    align-items:center;
+    gap:8px;
+}
+.bar{
+    white-space:nowrap;
+    overflow:hidden;
+    color:var(--yellow);
+}
+.snapshot-actions{
+    display:flex;
+    gap:8px;
+}
+.btn{
+    border:1px solid var(--soft);
+    border-radius:6px;
+    padding:6px 8px;
+    cursor:pointer;
+}
+.history{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    margin-top:8px;
+    max-height:220px;
+    overflow:auto;
+}
+.history-row{
+    background:var(--row);
+    border-radius:6px;
+    padding:8px;
+    font-size:12px;
+    color:var(--muted);
+}
+.history-row b{color:var(--text)}
+@media (max-width:650px){
+    .row{
+        flex-wrap:wrap;
+    }
+    .right{
+        margin-left:0;
+    }
+}
+</style>
+</head>
+<body>
+<div class="hub">
+    <div class="module">
+        <div class="kpi-grid">
+            <div class="kpi-main">
+                <div class="monthly-net" id="monthly-net">$0.00</div>
+                <div class="yearly" id="yearly-forecast">Annual Projection: $0.00</div>
+            </div>
+            <div class="balance-line">
+                <span class="muted">Starting Balance</span>
+                <input id="starting-balance" class="inline-edit" value="0.00" aria-label="Starting balance">
+            </div>
+            <div class="balance-line"><span class="muted">Monthly Net</span><span id="monthly-net-inline">$0.00</span></div>
+            <div class="balance-line"><span class="muted">Ending Balance</span><span id="ending-balance">$0.00</span></div>
+        </div>
+        <div class="status">
+            <span id="savings-rate-text">Savings Rate: 0.00%</span>
+            <span class="badge health-bad" id="health-indicator">Needs Attention</span>
+        </div>
+    </div>
+
+    <div class="module">
+        <div class="module-header">Passive Income</div>
+        <div class="list" id="income-list"></div>
+        <div class="new-entry" id="add-income">+ Add Income</div>
+        <div class="summary"><span>Total Income</span><span id="income-total">$0.00</span></div>
+    </div>
+
+    <div class="module">
+        <div class="toolbar">
+            <div class="module-header" style="margin:0;">Expenses</div>
+            <select id="expense-sort" aria-label="Sort expenses">
+                <option value="highest">Sort: Highest Monthly</option>
+                <option value="category">Sort: Category</option>
+                <option value="az">Sort: A-Z</option>
+            </select>
+        </div>
+        <div class="list" id="expense-list"></div>
+        <div class="new-entry" id="add-expense">+ Add Expense</div>
+        <div class="summary"><span>Total Monthly Expenses</span><span id="expense-total">$0.00</span></div>
+    </div>
+
+    <div class="module">
+        <div class="module-header">Expense Breakdown</div>
+        <div class="heatmap-list" id="heatmap"></div>
+    </div>
+
+    <div class="module">
+        <div class="module-header">Debt Tracker</div>
+        <div class="list" id="debt-list"></div>
+        <div class="new-entry" id="add-debt">+ Add Debt</div>
+        <div class="summary"><span>Total Debt</span><span id="debt-total">$0.00</span></div>
+        <div class="summary"><span>Total Minimum Payments</span><span id="debt-minimum-total">$0.00</span></div>
+    </div>
+
+    <div class="module">
+        <div class="toolbar">
+            <div class="module-header" style="margin:0;">Monthly Snapshots</div>
+            <div class="snapshot-actions">
+                <button class="btn" id="save-snapshot">Save Snapshot</button>
+                <button class="btn" id="clear-snapshots">Clear</button>
+            </div>
+        </div>
+        <div class="history" id="snapshot-history"></div>
+    </div>
+</div>
+
+<script>
+const REVENUE_KEY = "revenueSources";
+const COSTS_KEY = "costs";
+const DEBTS_KEY = "debts";
+const SETTINGS_KEY = "ledgerSettings";
+const SNAPSHOTS_KEY = "monthlySnapshots";
+
+const groups = ["Housing","Utilities","Subscriptions","Transport","Food","Health","Debt","Other"];
+const periods = { Weekly: 52/12, Monthly: 1, Yearly: 1/12 };
+
+let revenueSources = safeReadArray(REVENUE_KEY);
+let costs = safeReadArray(COSTS_KEY);
+let debts = safeReadArray(DEBTS_KEY);
+let snapshots = safeReadArray(SNAPSHOTS_KEY);
+let settings = safeReadObject(SETTINGS_KEY, { startingBalance: 0, expenseSort: "highest" });
+
+if (costs.length === 0) {
+    costs = [
+        { id: uid(), name: "Housing", group: "Housing", value: 0, period: "Monthly" },
+        { id: uid(), name: "Utilities", group: "Utilities", value: 0, period: "Monthly" },
+        { id: uid(), name: "Subscriptions", group: "Subscriptions", value: 0, period: "Monthly" },
+        { id: uid(), name: "Transport", group: "Transport", value: 0, period: "Monthly" },
+        { id: uid(), name: "Food", group: "Food", value: 0, period: "Monthly" },
+        { id: uid(), name: "Other", group: "Other", value: 0, period: "Monthly" }
+    ];
+}
+
+revenueSources = revenueSources.map(item => ({
+    id: item.id || uid(),
+    name: item.name || "Income",
+    value: numberOrZero(item.value)
+}));
+costs = costs.map(item => ({
+    id: item.id || uid(),
+    name: item.name || "Expense",
+    group: groups.includes(item.group) ? item.group : "Other",
+    value: numberOrZero(item.value),
+    period: periods[item.period] ? item.period : "Monthly"
+}));
+debts = debts.map(item => ({
+    id: item.id || uid(),
+    creditor: item.creditor || "Creditor",
+    balance: numberOrZero(item.balance),
+    rate: numberOrZero(item.rate),
+    minPayment: numberOrZero(item.minPayment)
+}));
+settings.startingBalance = numberOrZero(settings.startingBalance);
+settings.expenseSort = ["highest","category","az"].includes(settings.expenseSort) ? settings.expenseSort : "highest";
+
+storeAll();
+
+function uid(){
+    return String(Date.now()) + Math.random().toString(16).slice(2);
+}
+
+function safeReadArray(key){
+    try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; }
+}
+
+function safeReadObject(key, fallback){
+    try { return { ...fallback, ...(JSON.parse(localStorage.getItem(key)) || {}) }; } catch { return fallback; }
+}
+
+function numberOrZero(value){
+    const parsed = parseFloat(String(value).replace(/,/g,""));
+    return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function formatMoney(value){
+    return Number(value).toLocaleString("en-US",{ minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function monthlyCost(cost){
+    return numberOrZero(cost.value) * periods[cost.period];
+}
+
+function bindMoneyInput(input, onCommit){
+    input.addEventListener("focus", e => {
+        e.target.value = String(numberOrZero(e.target.value));
+        e.target.select();
+    });
+    input.addEventListener("blur", e => {
+        const value = numberOrZero(e.target.value);
+        onCommit(value);
+        e.target.value = formatMoney(value);
+    });
+}
+
+function storeAll(){
+    localStorage.setItem(REVENUE_KEY, JSON.stringify(revenueSources));
+    localStorage.setItem(COSTS_KEY, JSON.stringify(costs));
+    localStorage.setItem(DEBTS_KEY, JSON.stringify(debts));
+    localStorage.setItem(SNAPSHOTS_KEY, JSON.stringify(snapshots));
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+}
+
+function sortedCosts(){
+    const list = [...costs];
+    if (settings.expenseSort === "highest") {
+        list.sort((a,b) => monthlyCost(b) - monthlyCost(a));
+    } else if (settings.expenseSort === "category") {
+        list.sort((a,b) => a.group.localeCompare(b.group) || a.name.localeCompare(b.name));
+    } else {
+        list.sort((a,b) => a.name.localeCompare(b.name));
+    }
+    return list;
+}
+
+function calculateTotals(){
+    const income = revenueSources.reduce((sum,item) => sum + numberOrZero(item.value), 0);
+    const expense = costs.reduce((sum,item) => sum + monthlyCost(item), 0);
+    const net = income - expense;
+    const ending = settings.startingBalance + net;
+    const debtTotal = debts.reduce((sum,item) => sum + numberOrZero(item.balance), 0);
+    const debtMin = debts.reduce((sum,item) => sum + numberOrZero(item.minPayment), 0);
+    const savingsRate = income > 0 ? net / income : 0;
+    return { income, expense, net, ending, debtTotal, debtMin, savingsRate };
+}
+
+function createInput(className, value, aria){
+    const input = document.createElement("input");
+    input.className = className;
+    input.value = value;
+    if (aria) input.setAttribute("aria-label", aria);
+    return input;
+}
+
+function renderIncome(){
+    const box = document.getElementById("income-list");
+    box.innerHTML = "";
+    revenueSources.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "row";
+        const nameInput = createInput("name", item.name, "Income name");
+        nameInput.addEventListener("input", e => { item.name = e.target.value; storeAll(); });
+
+        const valueInput = createInput("value", formatMoney(item.value), "Income value");
+        bindMoneyInput(valueInput, value => { item.value = value; storeAll(); refresh(); });
+
+        const remove = document.createElement("button");
+        remove.className = "remove";
+        remove.textContent = "X";
+        remove.addEventListener("click", () => {
+            revenueSources = revenueSources.filter(entry => entry.id !== item.id);
+            storeAll();
+            renderIncome();
+            refresh();
+        });
+
+        row.append(nameInput, valueInput, remove);
+        box.appendChild(row);
+    });
+}
+
+function renderExpenses(){
+    const box = document.getElementById("expense-list");
+    box.innerHTML = "";
+    sortedCosts().forEach(item => {
+        const row = document.createElement("div");
+        row.className = "row";
+
+        const nameInput = createInput("name", item.name, "Expense name");
+        nameInput.addEventListener("input", e => { item.name = e.target.value; storeAll(); });
+
+        const groupSelect = document.createElement("select");
+        groupSelect.className = "small";
+        groups.forEach(group => {
+            const option = document.createElement("option");
+            option.value = group;
+            option.textContent = group;
+            option.selected = item.group === group;
+            groupSelect.appendChild(option);
+        });
+        groupSelect.addEventListener("change", e => {
+            item.group = e.target.value;
+            storeAll();
+            renderExpenses();
+            refresh();
+        });
+
+        const valueInput = createInput("value", formatMoney(item.value), "Expense value");
+        bindMoneyInput(valueInput, value => {
+            item.value = value;
+            storeAll();
+            renderExpenses();
+            refresh();
+        });
+
+        const periodSelect = document.createElement("select");
+        periodSelect.className = "small";
+        Object.keys(periods).forEach(period => {
+            const option = document.createElement("option");
+            option.value = period;
+            option.textContent = period;
+            option.selected = item.period === period;
+            periodSelect.appendChild(option);
+        });
+        periodSelect.addEventListener("change", e => {
+            item.period = e.target.value;
+            storeAll();
+            renderExpenses();
+            refresh();
+        });
+
+        const monthly = document.createElement("span");
+        monthly.className = "muted right";
+        monthly.textContent = "$" + formatMoney(monthlyCost(item)) + "/mo";
+
+        const remove = document.createElement("button");
+        remove.className = "remove";
+        remove.textContent = "X";
+        remove.addEventListener("click", () => {
+            costs = costs.filter(entry => entry.id !== item.id);
+            storeAll();
+            renderExpenses();
+            refresh();
+        });
+
+        row.append(nameInput, groupSelect, valueInput, periodSelect, monthly, remove);
+        box.appendChild(row);
+    });
+}
+
+function renderDebts(){
+    const box = document.getElementById("debt-list");
+    box.innerHTML = "";
+    debts.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "row";
+
+        const creditorInput = createInput("name", item.creditor, "Creditor name");
+        creditorInput.addEventListener("input", e => { item.creditor = e.target.value; storeAll(); });
+
+        const balanceInput = createInput("value", formatMoney(item.balance), "Debt balance");
+        bindMoneyInput(balanceInput, value => { item.balance = value; storeAll(); refresh(); });
+
+        const rateInput = createInput("small", formatMoney(item.rate), "Interest rate");
+        bindMoneyInput(rateInput, value => { item.rate = value; storeAll(); });
+
+        const minInput = createInput("value", formatMoney(item.minPayment), "Minimum monthly payment");
+        bindMoneyInput(minInput, value => { item.minPayment = value; storeAll(); refresh(); });
+
+        const remove = document.createElement("button");
+        remove.className = "remove";
+        remove.textContent = "X";
+        remove.addEventListener("click", () => {
+            debts = debts.filter(entry => entry.id !== item.id);
+            storeAll();
+            renderDebts();
+            refresh();
+        });
+
+        row.append(creditorInput, balanceInput, rateInput, minInput, remove);
+        box.appendChild(row);
+    });
+}
+
+function renderHeatmap(){
+    const box = document.getElementById("heatmap");
+    box.innerHTML = "";
+    const total = costs.reduce((sum,item) => sum + monthlyCost(item), 0);
+    if (total <= 0) {
+        box.textContent = "No expense data yet.";
+        return;
+    }
+    const totalsByGroup = {};
+    costs.forEach(item => {
+        totalsByGroup[item.group] = (totalsByGroup[item.group] || 0) + monthlyCost(item);
+    });
+    const rows = Object.entries(totalsByGroup).sort((a,b) => b[1]-a[1]);
+    rows.forEach(([group, value]) => {
+        const pct = (value / total) * 100;
+        const width = Math.max(1, Math.round((pct / 100) * 24));
+        const barText = "█".repeat(width);
+        const row = document.createElement("div");
+        row.className = "heat-row";
+        row.innerHTML = "<span>" + group + "</span><span class='bar'>" + barText + "</span><span>" + pct.toFixed(0) + "%</span>";
+        box.appendChild(row);
+    });
+}
+
+function renderSnapshots(){
+    const box = document.getElementById("snapshot-history");
+    box.innerHTML = "";
+    if (snapshots.length === 0) {
+        box.textContent = "No snapshots saved yet.";
+        return;
+    }
+    snapshots.slice().reverse().forEach(item => {
+        const row = document.createElement("div");
+        row.className = "history-row";
+        const date = new Date(item.date).toLocaleDateString("en-US",{ year:"numeric", month:"short", day:"2-digit" });
+        row.innerHTML = "<b>" + date + "</b> | Income $" + formatMoney(item.income) +
+            " | Expenses $" + formatMoney(item.expenses) +
+            " | Net $" + formatMoney(item.net) +
+            " | Ending $" + formatMoney(item.endingBalance);
+        box.appendChild(row);
+    });
+}
+
+function refresh(){
+    const totals = calculateTotals();
+    document.getElementById("income-total").textContent = "$" + formatMoney(totals.income);
+    document.getElementById("expense-total").textContent = "$" + formatMoney(totals.expense);
+    document.getElementById("debt-total").textContent = "$" + formatMoney(totals.debtTotal);
+    document.getElementById("debt-minimum-total").textContent = "$" + formatMoney(totals.debtMin);
+
+    const monthly = document.getElementById("monthly-net");
+    monthly.textContent = "$" + formatMoney(totals.net);
+    monthly.className = "monthly-net " + (totals.net >= 0 ? "gain" : "loss");
+    document.getElementById("monthly-net-inline").textContent = "$" + formatMoney(totals.net);
+    document.getElementById("ending-balance").textContent = "$" + formatMoney(totals.ending);
+    document.getElementById("yearly-forecast").textContent = "Annual Projection: $" + formatMoney(totals.net * 12);
+
+    const ratePct = totals.savingsRate * 100;
+    document.getElementById("savings-rate-text").textContent = "Savings Rate: " + ratePct.toFixed(2) + "%";
+    const badge = document.getElementById("health-indicator");
+    if (totals.savingsRate > 0.30) {
+        badge.className = "badge health-good";
+        badge.textContent = "Strong";
+    } else if (totals.savingsRate >= 0.15) {
+        badge.className = "badge health-warn";
+        badge.textContent = "Watch";
+    } else {
+        badge.className = "badge health-bad";
+        badge.textContent = "Needs Attention";
+    }
+    renderHeatmap();
+    renderSnapshots();
+}
+
+document.getElementById("starting-balance").value = formatMoney(settings.startingBalance);
+bindMoneyInput(document.getElementById("starting-balance"), value => {
+    settings.startingBalance = value;
+    storeAll();
+    refresh();
+});
+
+document.getElementById("expense-sort").value = settings.expenseSort;
+document.getElementById("expense-sort").addEventListener("change", e => {
+    settings.expenseSort = e.target.value;
+    storeAll();
+    renderExpenses();
+});
+
+document.getElementById("add-income").addEventListener("click", () => {
+    revenueSources.push({ id: uid(), name: "New Income", value: 0 });
+    storeAll();
+    renderIncome();
+    refresh();
+});
+
+document.getElementById("add-expense").addEventListener("click", () => {
+    costs.push({ id: uid(), name: "New Expense", group: "Other", value: 0, period: "Monthly" });
+    storeAll();
+    renderExpenses();
+    refresh();
+});
+
+document.getElementById("add-debt").addEventListener("click", () => {
+    debts.push({ id: uid(), creditor: "New Creditor", balance: 0, rate: 0, minPayment: 0 });
+    storeAll();
+    renderDebts();
+    refresh();
+});
+
+document.getElementById("save-snapshot").addEventListener("click", () => {
+    const totals = calculateTotals();
+    snapshots.push({
+        date: new Date().toISOString(),
+        income: totals.income,
+        expenses: totals.expense,
+        net: totals.net,
+        endingBalance: totals.ending
+    });
+    storeAll();
+    renderSnapshots();
+});
+
+document.getElementById("clear-snapshots").addEventListener("click", () => {
+    snapshots = [];
+    storeAll();
+    renderSnapshots();
+});
+
+renderIncome();
+renderExpenses();
+renderDebts();
+refresh();
+
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+}
+</script>
+</body>
+</html>
